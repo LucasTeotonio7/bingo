@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Bingo recreativo para sorteios entre amigos e familiares, com globo físico ou virtual.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0e1f">
+  <title>Bingo Recreativo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e24d8b'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23fff'/%3E%3Ctext x='32' y='40' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='%230b0e1f'%3E75%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
+</head>
+<body>
+  <main id="app" class="app">
+    <noscript>
+      <div class="boot-message">
+        <h1>Ative o JavaScript</h1>
+        <p>O Bingo Recreativo precisa de JavaScript para funcionar.</p>
+      </div>
+    </noscript>
+    <div id="boot-error" class="boot-message" role="alert" hidden>
+      <h1>Não foi possível carregar o bingo</h1>
+      <p>
+        O navegador bloqueia os módulos JavaScript quando o <code>index.html</code> é aberto direto do disco
+        (endereço começando com <code>file://</code>). Sirva a pasta do projeto com um servidor local, por exemplo
+        <code>python3 -m http.server 8000</code>, e acesse <code>http://localhost:8000</code>.
+      </p>
+    </div>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <!-- ===================== Menu principal ===================== -->
+  <template id="tpl-menu">
+    <section class="page menu">
+      <header class="menu__hero">
+        <div class="menu__logo" aria-hidden="true">
+          <span class="ball ball--logo" data-letter="B"><span class="ball__face"><span class="ball__number">B</span></span></span>
+          <span class="ball ball--logo" data-letter="I"><span class="ball__face"><span class="ball__number">I</span></span></span>
+          <span class="ball ball--logo" data-letter="N"><span class="ball__face"><span class="ball__number">N</span></span></span>
+          <span class="ball ball--logo" data-letter="G"><span class="ball__face"><span class="ball__number">G</span></span></span>
+          <span class="ball ball--logo" data-letter="O"><span class="ball__face"><span class="ball__number">O</span></span></span>
+        </div>
+        <h1 class="menu__title" tabindex="-1">Bingo Recreativo</h1>
+        <p class="menu__subtitle">Sorteios entre amigos e família, no globo físico ou no virtual.</p>
+      </header>
+
+      <nav class="menu__options" aria-label="Menu principal">
+        <a class="menu-option menu-option--primary" href="#/criar">
+          <span class="menu-option__icon" aria-hidden="true">＋</span>
+          <span class="menu-option__title">Criar bingo</span>
+          <span class="menu-option__text">Defina nome, premiação, tipo de sorteio e regra de vitória.</span>
+        </a>
+        <a class="menu-option" href="#/bingos">
+          <span class="menu-option__icon" aria-hidden="true">☰</span>
+          <span class="menu-option__title">Meus bingos</span>
+          <span class="menu-option__text">
+            Inicie, retome ou consulte resultados. <span data-ref="bingoCount"></span>
+          </span>
+        </a>
+      </nav>
+
+      <section class="menu__resume" data-ref="resumePanel" aria-labelledby="resume-title" hidden>
+        <h2 id="resume-title" class="section-title">Continuar de onde parou</h2>
+        <ul class="resume-list" data-ref="resumeList"></ul>
+      </section>
+    </section>
+  </template>
+
+  <!-- ===================== Cadastro (criar e editar) ===================== -->
+  <template id="tpl-bingo-form">
+    <section class="page page--narrow">
+      <header class="page-header">
+        <a class="back-link" href="#/">← Menu principal</a>
+        <h1 data-ref="title" tabindex="-1">Criar bingo</h1>
+        <p class="page-header__intro">Campos marcados com <span aria-hidden="true">*</span><span class="visually-hidden">asterisco</span> são obrigatórios.</p>
+      </header>
+
+      <form class="form card" data-ref="form" novalidate>
+        <div class="field">
+          <label class="field__label" for="field-name">Nome do bingo <span class="field__required" aria-hidden="true">*</span></label>
+          <input class="input" id="field-name" name="name" type="text" maxlength="80" autocomplete="off"
+            placeholder="Ex.: Bingo de Natal da família" required aria-describedby="error-name">
+          <p class="field__error" id="error-name" data-error-for="name"></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="field-prize">Premiação <span class="field__required" aria-hidden="true">*</span></label>
+          <input class="input" id="field-prize" name="prize" type="text" maxlength="120" autocomplete="off"
+            placeholder="Ex.: Cesta de chocolates" required aria-describedby="error-prize">
+          <p class="field__error" id="error-prize" data-error-for="prize"></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="field-image">URL da imagem da premiação <span class="field__optional">(opcional)</span></label>
+          <input class="input" id="field-image" name="prizeImageUrl" type="url" inputmode="url" autocomplete="off"
+            placeholder="https://…" aria-describedby="help-image error-image">
+          <p class="field__help" id="help-image">Endereço de uma imagem do prêmio, começando com http:// ou https://. Ela aparece na tela do sorteio.</p>
+          <p class="field__error" id="error-image" data-error-for="prizeImageUrl"></p>
+          <div class="field__preview" data-ref="imagePreview"></div>
+        </div>
+
+        <fieldset class="field" aria-describedby="error-mode">
+          <legend class="field__label">Tipo de bingo <span class="field__required" aria-hidden="true">*</span></legend>
+          <div class="choice-grid" data-ref="drawModeChoices"></div>
+          <p class="field__error" id="error-mode" data-error-for="drawMode"></p>
+        </fieldset>
+
+        <fieldset class="field" aria-describedby="error-rule">
+          <legend class="field__label">Regra de vitória <span class="field__required" aria-hidden="true">*</span></legend>
+          <div class="choice-grid choice-grid--rules" data-ref="winRuleChoices"></div>
+          <p class="field__error" id="error-rule" data-error-for="winRule"></p>
+        </fieldset>
+
+        <div class="field">
+          <label class="field__label" for="field-cards">Quantidade de cartelas participantes <span class="field__optional">(opcional)</span></label>
+          <input class="input input--short" id="field-cards" name="cardCount" type="text" inputmode="numeric" autocomplete="off"
+            placeholder="Ex.: 30" aria-describedby="help-cards error-cards">
+          <p class="field__help" id="help-cards">Usada só para estimar a chance de já haver uma cartela vencedora. Em branco, a estimativa não é exibida.</p>
+          <p class="field__error" id="error-cards" data-error-for="cardCount"></p>
+        </div>
+
+        <div class="form__actions">
+          <button class="button button--primary button--large" type="submit" data-ref="submitButton">Criar bingo</button>
+          <a class="button button--ghost" data-ref="cancelLink" href="#/">Cancelar</a>
+        </div>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-choice">
+    <label class="choice">
+      <input class="choice__input" type="radio" data-ref="input">
+      <span data-ref="preview"></span>
+      <span class="choice__body">
+        <span class="choice__title" data-ref="title"></span>
+        <span class="choice__text" data-ref="description"></span>
+      </span>
+    </label>
+  </template>
+
+  <!-- ===================== Meus bingos ===================== -->
+  <template id="tpl-bingo-list">
+    <section class="page">
+      <header class="page-header page-header--row">
+        <div>
+          <a class="back-link" href="#/">← Menu principal</a>
+          <h1 tabindex="-1">Meus bingos</h1>
+        </div>
+        <a class="button button--primary" href="#/criar"><span aria-hidden="true">＋</span> Criar bingo</a>
+      </header>
+      <div class="empty-state card" data-ref="emptyState" hidden>
+        <p>Nenhum bingo cadastrado ainda.</p>
+        <a class="button button--primary" href="#/criar">Criar o primeiro bingo</a>
+      </div>
+      <ul class="bingo-list" data-ref="list"></ul>
+    </section>
+  </template>
+
+  <template id="tpl-bingo-card">
+    <li class="bingo-card card">
+      <div class="bingo-card__header">
+        <h2 class="bingo-card__name" data-ref="name"></h2>
+        <span data-ref="status"></span>
+      </div>
+      <p class="bingo-card__prize"><span aria-hidden="true">🏆</span> <span data-ref="prize"></span></p>
+      <dl class="bingo-card__meta">
+        <div><dt>Tipo</dt><dd data-ref="mode"></dd></div>
+        <div><dt>Regra</dt><dd data-ref="rule"></dd></div>
+        <div><dt>Bolas</dt><dd data-ref="draws"></dd></div>
+        <div data-ref="winnerRow"><dt data-ref="winnerLabel">Ganhador</dt><dd data-ref="winner"></dd></div>
+        <div><dt data-ref="dateLabel"></dt><dd data-ref="date"></dd></div>
+      </dl>
+      <div class="bingo-card__actions" data-ref="actions"></div>
+    </li>
+  </template>
+
+  <!-- ===================== Bingo não iniciado ===================== -->
+  <template id="tpl-ready">
+    <section class="page page--narrow ready">
+      <header class="page-header">
+        <a class="back-link" href="#/bingos">← Meus bingos</a>
+        <span data-ref="status"></span>
+        <h1 data-ref="name" tabindex="-1"></h1>
+      </header>
+
+      <div class="card ready__card">
+        <div class="ready__prize">
+          <p class="eyebrow">Premiação</p>
+          <p class="ready__prize-name"><span aria-hidden="true">🏆</span> <span data-ref="prize"></span></p>
+          <div data-ref="prizeMedia"></div>
+        </div>
+        <dl class="details">
+          <div class="details__item">
+            <dt>Tipo de bingo</dt>
+            <dd><strong data-ref="modeLabel"></strong><span class="details__note" data-ref="modeDescription"></span></dd>
+          </div>
+          <div class="details__item">
+            <dt>Regra de vitória</dt>
+            <dd class="details__rule"><span data-ref="rulePreview"></span><span data-ref="ruleLabel"></span></dd>
+          </div>
+          <div class="details__item"><dt>Cartelas participantes</dt><dd data-ref="cardCount"></dd></div>
+          <div class="details__item"><dt>Criado em</dt><dd data-ref="createdAt"></dd></div>
+        </dl>
+      </div>
+
+      <div class="ready__actions">
+        <button class="button button--primary button--large" type="button" data-ref="startButton"><span aria-hidden="true">▶</span> Iniciar bingo</button>
+        <a class="button" data-ref="editLink">Editar cadastro</a>
+        <a class="button button--ghost" href="#/">Voltar ao menu</a>
+      </div>
+      <p class="ready__note">Depois de iniciado, o cadastro não pode mais ser alterado.</p>
+    </section>
+  </template>
+
+  <!-- ===================== Sorteio (em andamento ou em apuração) ===================== -->
+  <template id="tpl-game">
+    <section class="game">
+      <header class="game-header">
+        <a class="game-header__back button button--ghost button--small" href="#/bingos">← Meus bingos</a>
+        <div class="game-header__title">
+          <h1 class="game-header__name" data-ref="name" tabindex="-1"></h1>
+          <p class="game-header__prize"><span aria-hidden="true">🏆</span> <span data-ref="prize"></span><span class="game-header__winners" data-ref="winnersCount" hidden></span></p>
+        </div>
+        <div class="game-header__media" data-ref="prizeMedia"></div>
+        <div class="game-header__actions">
+          <span data-ref="status"></span>
+          <button class="button button--ghost button--small" type="button" data-ref="fullscreenButton">
+            <span aria-hidden="true">⛶</span> <span data-ref="fullscreenLabel">Tela cheia</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="game-layout">
+        <div class="game-layout__banner verification-banner" data-ref="verificationBanner" hidden>
+          <p class="verification-banner__title"><span aria-hidden="true">🔎</span> Conferindo bingo<span class="verification-banner__dots" aria-hidden="true"></span></p>
+          <p class="verification-banner__text">Sorteios suspensos. Confira a cartela com as bolas destacadas no painel.</p>
+        </div>
+
+        <section class="game-layout__stage stage" aria-labelledby="stage-title">
+          <h2 class="visually-hidden" id="stage-title">Bola atual</h2>
+          <div class="stage__ball"><span data-ref="currentBall"></span></div>
+          <p class="stage__caption" data-ref="currentCaption"></p>
+          <div class="stage__recent">
+            <h3 class="eyebrow">Anteriores</h3>
+            <ol class="ball-row" data-ref="recentBalls"></ol>
+            <p class="stage__recent-empty" data-ref="recentEmpty">As bolas anteriores aparecem aqui.</p>
+          </div>
+        </section>
+
+        <section class="game-layout__controls controls card" aria-label="Controles do sorteio">
+          <div class="controls__draw" data-ref="drawControls">
+            <form class="manual-entry" data-ref="manualForm" novalidate>
+              <label class="manual-entry__label" for="ball-input">Número da bola retirada do globo</label>
+              <div class="manual-entry__row">
+                <input class="input input--ball" id="ball-input" data-ref="ballInput" type="text" inputmode="numeric"
+                  autocomplete="off" enterkeyhint="done" placeholder="1–75" aria-describedby="draw-message">
+                <button class="button button--primary button--large" type="submit" data-ref="registerButton">Registrar</button>
+              </div>
+            </form>
+            <button class="button button--primary button--draw" type="button" data-ref="drawButton">
+              <span aria-hidden="true">🎲</span> Sortear bola
+            </button>
+            <div class="controls__feedback">
+              <p class="draw-message" id="draw-message" data-ref="drawMessage" role="status"></p>
+              <button class="button button--link" type="button" data-ref="undoButton"></button>
+            </div>
+            <button class="button button--verify" type="button" data-ref="verifyButton">
+              <span aria-hidden="true">🔎</span> Conferir bingo
+            </button>
+            <p class="controls__hint" data-ref="verifyHint"></p>
+          </div>
+
+          <div class="controls__verification" data-ref="verificationActions" hidden>
+            <p class="controls__question">A cartela atende à regra <strong data-ref="ruleLabel"></strong>?</p>
+            <button class="button button--success button--large" type="button" data-ref="confirmWinnerButton">
+              <span aria-hidden="true">✓</span> Confirmar ganhador
+            </button>
+            <button class="button button--danger button--large" type="button" data-ref="falsePositiveButton">
+              <span aria-hidden="true">✕</span> Falso positivo
+            </button>
+            <p class="controls__hint">Mais de um ganhador? Registre todos a seguir.</p>
+          </div>
+        </section>
+
+        <section class="game-layout__stats card" aria-labelledby="stats-title">
+          <h2 class="card__title" id="stats-title">Métricas</h2>
+          <div data-ref="stats"></div>
+        </section>
+
+        <section class="game-layout__board card" aria-labelledby="board-title">
+          <h2 class="card__title" id="board-title">Painel das 75 bolas</h2>
+          <div data-ref="board"></div>
+        </section>
+
+        <section class="game-layout__history card" aria-labelledby="history-title">
+          <h2 class="card__title" id="history-title">Ordem dos sorteios</h2>
+          <ol class="history history--scroll" data-ref="history"></ol>
+          <p class="history__empty" data-ref="historyEmpty">Nenhuma bola sorteada ainda.</p>
+        </section>
+      </div>
+
+      <div class="flash" data-ref="falsePositiveFlash" aria-hidden="true" hidden>
+        <p class="flash__title"><span aria-hidden="true">✕</span> Falso positivo</p>
+        <p class="flash__text">A cartela não atende à regra. O sorteio continua!</p>
+      </div>
+      <p class="visually-hidden" data-ref="announcer" aria-live="assertive"></p>
+    </section>
+  </template>
+
+  <template id="tpl-stats">
+    <dl class="stats">
+      <div class="stat">
+        <dt class="stat__label">Bolas sorteadas</dt>
+        <dd class="stat__value" data-ref="drawn"></dd>
+      </div>
+      <div class="stat">
+        <dt class="stat__label">Restantes</dt>
+        <dd class="stat__value" data-ref="remaining"></dd>
+      </div>
+      <div class="stat">
+        <dt class="stat__label">Progresso</dt>
+        <dd class="stat__value" data-ref="progress"></dd>
+        <dd class="meter" data-ref="progressMeter" aria-hidden="true"></dd>
+      </div>
+      <div class="stat">
+        <dt class="stat__label">Duração</dt>
+        <dd class="stat__value stat__value--clock" data-ref="duration"></dd>
+      </div>
+      <div class="stat stat--wide" data-ref="probabilityTile">
+        <dt class="stat__label">Chance estimada de já haver bingo</dt>
+        <dd class="stat__value" data-ref="probability"></dd>
+        <dd class="meter" data-ref="probabilityMeter" aria-hidden="true"></dd>
+        <dd class="stat__note" data-ref="probabilityNote"></dd>
+      </div>
+    </dl>
+  </template>
+
+  <!-- ===================== Identificação do ganhador ===================== -->
+  <template id="tpl-winner">
+    <section class="page page--narrow winner">
+      <div class="winner__celebration" aria-hidden="true">🎉</div>
+      <p class="eyebrow" data-ref="bingoName"></p>
+      <h1 tabindex="-1">Bingo confirmado!</h1>
+      <p class="winner__intro">
+        A cartela atende à regra <strong data-ref="rule"></strong>. Informe quem ganhou
+        <strong data-ref="prize"></strong>. Se mais de uma cartela bateu, registre todos.
+      </p>
+
+      <section class="card winner__previous" data-ref="previous" aria-labelledby="previous-title" hidden>
+        <h2 class="card__title" id="previous-title">Já ganharam neste bingo</h2>
+        <ol class="winner-list" data-ref="previousList"></ol>
+      </section>
+
+      <form class="form card winner__form" data-ref="form" novalidate>
+        <ol class="winner__fields" data-ref="fields"></ol>
+        <button class="button button--ghost button--small winner__add" type="button" data-ref="addButton">
+          <span aria-hidden="true">+</span> Adicionar outro ganhador
+        </button>
+
+        <aside class="tiebreak" aria-labelledby="tiebreak-title">
+          <h2 class="tiebreak__title" id="tiebreak-title">Mais de uma cartela bateu na mesma bola?</h2>
+          <ul class="tiebreak__rules">
+            <li>Se houver prêmios para todos, todos levam.</li>
+            <li>Se não houver, leva quem tiver na cartela o maior número (por exemplo, o 75).</li>
+            <li>Se continuar empatado, compara-se o segundo maior número da cartela, depois o terceiro, e assim por diante, até sair o ganhador.</li>
+          </ul>
+        </aside>
+
+        <div class="form__actions">
+          <button class="button button--primary button--large" type="submit" value="continue">Registrar e continuar o bingo</button>
+          <button class="button button--success button--large" type="submit" value="finish"><span aria-hidden="true">🏆</span> Registrar e encerrar o bingo</button>
+          <a class="button button--ghost" data-ref="backLink">Voltar à conferência</a>
+        </div>
+      </form>
+      <p class="winner__note">
+        Continuar: o sorteio segue com as bolas já sorteadas, para os próximos prêmios.
+        Encerrar: o bingo fica disponível apenas para consulta.
+      </p>
+    </section>
+  </template>
+
+  <template id="tpl-winner-field">
+    <li class="field winner-field">
+      <label class="field__label" data-ref="label"></label>
+      <div class="winner-field__row">
+        <input class="input input--large" data-ref="input" type="text" maxlength="80" autocomplete="off" required>
+        <button class="button button--ghost" type="button" data-ref="removeButton">Remover</button>
+      </div>
+      <p class="field__error" data-ref="error"></p>
+    </li>
+  </template>
+
+  <!-- ===================== Resultado ===================== -->
+  <template id="tpl-results">
+    <section class="page results">
+      <header class="page-header page-header--row">
+        <div>
+          <a class="back-link" href="#/bingos">← Meus bingos</a>
+          <h1 data-ref="name" tabindex="-1"></h1>
+        </div>
+        <span data-ref="status"></span>
+      </header>
+
+      <section class="results__hero card" aria-labelledby="winner-title">
+        <div class="results__trophy" aria-hidden="true">🏆</div>
+        <div class="results__winner-info">
+          <h2 class="eyebrow" id="winner-title" data-ref="winnersTitle">Ganhador</h2>
+          <ol class="results__winners winner-list" data-ref="winners"></ol>
+          <p class="results__prize">Premiação: <strong data-ref="prize"></strong></p>
+          <p class="results__finished">Encerrado em <time data-ref="finishedAt"></time></p>
+        </div>
+        <div class="results__media" data-ref="prizeMedia"></div>
+      </section>
+
+      <section class="card" aria-labelledby="results-stats-title">
+        <h2 class="card__title" id="results-stats-title">Métricas</h2>
+        <div data-ref="stats"></div>
+      </section>
+
+      <div class="results__grid">
+        <section class="card" aria-labelledby="distribution-title">
+          <h2 class="card__title" id="distribution-title">Bolas sorteadas por letra</h2>
+          <p class="card__subtitle">Cada letra tem 15 bolas.</p>
+          <div data-ref="distribution"></div>
+        </section>
+        <section class="card" aria-labelledby="details-title">
+          <h2 class="card__title" id="details-title">Detalhes</h2>
+          <dl class="details">
+            <div class="details__item"><dt>Tipo de bingo</dt><dd data-ref="mode"></dd></div>
+            <div class="details__item">
+              <dt>Regra de vitória</dt>
+              <dd class="details__rule"><span data-ref="rulePreview"></span><span data-ref="rule"></span></dd>
+            </div>
+            <div class="details__item"><dt>Cartelas participantes</dt><dd data-ref="cardCount"></dd></div>
+            <div class="details__item"><dt>Início</dt><dd data-ref="startedAt"></dd></div>
+            <div class="details__item"><dt>Encerramento</dt><dd data-ref="endedAt"></dd></div>
+            <div class="details__item"><dt>Duração</dt><dd data-ref="duration"></dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="final-board-title">
+        <h2 class="card__title" id="final-board-title">Painel final</h2>
+        <div data-ref="board"></div>
+      </section>
+
+      <section class="card" aria-labelledby="results-history-title">
+        <h2 class="card__title" id="results-history-title">Ordem dos sorteios</h2>
+        <ol class="history" data-ref="history"></ol>
+      </section>
+
+      <div class="results__actions">
+        <a class="button button--primary" href="#/bingos">Meus bingos</a>
+        <a class="button button--ghost" href="#/">Menu principal</a>
+      </div>
+    </section>
+  </template>
+
+  <!-- ===================== Avisos (não encontrado, erros) ===================== -->
+  <template id="tpl-message">
+    <section class="page page--narrow message">
+      <h1 data-ref="title" tabindex="-1"></h1>
+      <p class="message__text" data-ref="text"></p>
+      <div class="message__actions" data-ref="actions"></div>
+    </section>
+  </template>
+
+  <!-- Carregado por último: se o navegador bloquear o módulo (por exemplo em file://), mostra a orientação acima. -->
+  <script type="module" src="js/main.js" onerror="document.getElementById('boot-error').hidden = false"></script>
+</body>
+</html>

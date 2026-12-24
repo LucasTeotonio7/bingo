@@ -1,0 +1,510 @@
+/* ==========================================================================
+   Componentes: bolas, painel das 75 bolas, métricas, distribuição, histórico,
+   miniatura da regra, imagem da premiação e selos de estado.
+   ========================================================================== */
+
+/* ---------- Bola de bingo ----------
+   A fonte da bola é o próprio tamanho dela, então letra e número (em "em")
+   acompanham qualquer tamanho. */
+
+.ball {
+  --ball-color: #4b5181;
+  --ball-size: 3.5rem;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--ball-size);
+  height: var(--ball-size);
+  border-radius: 50%;
+  font-size: var(--ball-size);
+  line-height: 1;
+  background:
+    radial-gradient(circle at 30% 24%, rgb(255 255 255 / 0.6) 0 6%, rgb(255 255 255 / 0) 30%),
+    radial-gradient(circle at 50% 50%, var(--ball-color) 0 55%, color-mix(in srgb, var(--ball-color), #000 45%) 100%);
+  box-shadow:
+    inset 0 -0.05em 0.1em rgb(0 0 0 / 0.35),
+    0 0.06em 0.16em rgb(0 0 0 / 0.45);
+}
+
+.ball[data-letter="B"] { --ball-color: var(--letter-b); }
+.ball[data-letter="I"] { --ball-color: var(--letter-i); }
+.ball[data-letter="N"] { --ball-color: var(--letter-n); }
+.ball[data-letter="G"] { --ball-color: var(--letter-g); }
+.ball[data-letter="O"] { --ball-color: var(--letter-o); }
+
+.ball__face {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 64%;
+  height: 64%;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink-dark);
+  box-shadow: inset 0 0.02em 0.05em rgb(0 0 0 / 0.3);
+}
+
+.ball__letter {
+  font-size: 0.12em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.ball__letter:empty {
+  display: none;
+}
+
+.ball__number {
+  font-size: 0.28em;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.ball--hero {
+  --ball-size: clamp(10rem, min(26vh, 30vw), 26rem);
+  transition: width 0.4s ease, height 0.4s ease, font-size 0.4s ease;
+  box-shadow:
+    inset 0 -0.05em 0.12em rgb(0 0 0 / 0.4),
+    0 0.05em 0.25em rgb(0 0 0 / 0.5),
+    0 0 0.35em color-mix(in srgb, var(--ball-color), transparent 55%);
+}
+
+.ball--small {
+  --ball-size: clamp(2.75rem, 3.4vw, 4rem);
+}
+
+.ball--mini {
+  --ball-size: 2.2rem;
+}
+
+.ball--mini .ball__face {
+  width: 76%;
+  height: 76%;
+}
+
+/* Na bola mínima só cabe o número; a letra segue no nome acessível e na cor. */
+.ball--mini .ball__letter {
+  display: none;
+}
+
+.ball--mini .ball__number {
+  font-size: 0.36em;
+}
+
+.ball--logo {
+  --ball-size: clamp(3.25rem, 7vw, 5rem);
+}
+
+.ball--logo .ball__number {
+  font-size: 0.34em;
+}
+
+.ball.is-rolling {
+  animation: ball-roll 0.36s ease-in-out infinite;
+}
+
+.ball.is-rolling .ball__number {
+  filter: blur(1px);
+}
+
+.ball.is-revealed {
+  animation: ball-reveal 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes ball-roll {
+  0%, 100% { transform: rotate(-10deg) translateX(-3%); }
+  50% { transform: rotate(10deg) translateX(3%); }
+}
+
+@keyframes ball-reveal {
+  0% { transform: scale(0.45) rotate(-30deg); opacity: 0.4; }
+  70% { transform: scale(1.08) rotate(4deg); opacity: 1; }
+  100% { transform: none; }
+}
+
+.ball-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Painel das 75 bolas ---------- */
+
+.board {
+  display: grid;
+  gap: clamp(0.3rem, 0.6vh, 0.55rem);
+}
+
+.board__row {
+  --letter-color: var(--letter-b);
+  display: grid;
+  grid-template-columns: 4.5rem repeat(15, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(0.2rem, 0.35vw, 0.45rem);
+}
+
+.board__row[data-letter="I"] { --letter-color: var(--letter-i); }
+.board__row[data-letter="N"] { --letter-color: var(--letter-n); }
+.board__row[data-letter="G"] { --letter-color: var(--letter-g); }
+.board__row[data-letter="O"] { --letter-color: var(--letter-o); }
+
+.board__header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.board__letter {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--letter-color);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.board__count {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.board__cell {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 100%;
+  max-width: min(3.4rem, 5vh);
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: clamp(0.75rem, min(1.15vw, 2.1vh), 1.4rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+
+.board__cell.is-drawn {
+  border-color: transparent;
+  background: var(--letter-color);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: inset 0 -0.15em 0.3em rgb(0 0 0 / 0.25);
+}
+
+.board__cell.is-current {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px #fff, 0 0 1rem 0.2rem var(--letter-color);
+  animation: cell-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes cell-glow {
+  50% { box-shadow: 0 0 0 3px #fff, 0 0 1.6rem 0.45rem var(--letter-color); }
+}
+
+/* Em telas estreitas o painel vira cinco colunas, uma por letra. */
+@media (max-width: 40rem) {
+  .board {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .board__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .board__header {
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .board__cell {
+    max-width: 2.6rem;
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Métricas ---------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1vh, 0.75rem);
+}
+
+.stat {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  padding: clamp(0.4rem, 1.1vh, 0.8rem) 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+
+.stat--wide {
+  grid-column: 1 / -1;
+}
+
+.stat__label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.stat__value {
+  font-size: clamp(1.5rem, min(1.2rem + 1vw, 3.8vh), 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* O relógio muda a cada segundo: dígitos de largura fixa evitam que ele "tremule". */
+.stat__value--clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__note {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+/* Medidor: trilho no mesmo tom da barra, ponta de dados arredondada e base reta. */
+.meter {
+  --fill: 0;
+  position: relative;
+  height: 0.625rem;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--accent-track);
+}
+
+.meter::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--fill) * 100%);
+  border-radius: 0 4px 4px 0;
+  background: var(--accent-light);
+  transition: width 0.5s ease;
+}
+
+/* ---------- Distribuição por letra ---------- */
+
+.distribution {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.distribution__item {
+  --letter-color: var(--letter-b);
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.distribution__item[data-letter="I"] { --letter-color: var(--letter-i); }
+.distribution__item[data-letter="N"] { --letter-color: var(--letter-n); }
+.distribution__item[data-letter="G"] { --letter-color: var(--letter-g); }
+.distribution__item[data-letter="O"] { --letter-color: var(--letter-o); }
+
+.distribution__letter {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--letter-color);
+  color: #fff;
+  font-weight: 900;
+}
+
+.distribution__value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.meter--letter {
+  height: 0.875rem;
+  margin: 0;
+  background: color-mix(in srgb, var(--letter-color), transparent 78%);
+}
+
+.meter--letter::before {
+  background: var(--letter-color);
+}
+
+/* ---------- Ordem dos sorteios ---------- */
+
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history--scroll {
+  max-height: 6.4rem;
+  overflow-y: auto;
+  padding: 0.2rem;
+  scrollbar-width: thin;
+}
+
+.history__item {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+}
+
+.history__position {
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.history__empty {
+  color: var(--text-secondary);
+}
+
+/* ---------- Miniatura da regra de vitória ---------- */
+
+.rule-preview {
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 3px;
+  border-radius: 0.4rem;
+  background: var(--surface-raised);
+}
+
+.rule-preview__cell {
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.rule-preview__cell.is-marked {
+  background: var(--accent-light);
+}
+
+.rule-preview__cell.is-free {
+  background: #fff;
+}
+
+/* ---------- Imagem da premiação ---------- */
+
+.prize-image {
+  display: grid;
+  place-items: center;
+  min-height: 5rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+
+.prize-image.is-loading {
+  animation: placeholder-pulse 1.4s ease-in-out infinite;
+}
+
+.prize-image__img {
+  width: 100%;
+  max-height: 14rem;
+  object-fit: contain;
+}
+
+.prize-image__error {
+  padding: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@keyframes placeholder-pulse {
+  50% { background: var(--surface-raised); }
+}
+
+/* ---------- Selos de estado (cor + símbolo + texto) ---------- */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.3em 0.8em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.status-badge::before {
+  font-size: 0.9em;
+}
+
+.status-badge--not-started {
+  color: var(--text-secondary);
+}
+
+.status-badge--not-started::before {
+  content: "○";
+}
+
+.status-badge--in-progress {
+  background: rgb(10 172 35 / 0.12);
+  color: var(--good-text);
+}
+
+.status-badge--in-progress::before {
+  content: "●";
+  animation: live-blink 1.6s ease-in-out infinite;
+}
+
+.status-badge--verifying {
+  background: rgb(251 179 21 / 0.14);
+  color: var(--warning-text);
+}
+
+.status-badge--verifying::before {
+  content: "◆";
+}
+
+.status-badge--finished {
+  background: rgb(152 135 239 / 0.14);
+  color: var(--accent-light);
+}
+
+.status-badge--finished::before {
+  content: "✓";
+}
+
+@keyframes live-blink {
+  50% { opacity: 0.3; }
+}

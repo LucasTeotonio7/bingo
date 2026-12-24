@@ -1,0 +1,1007 @@
+/* ==========================================================================
+   Telas: menu, cadastro, lista, resumo, sorteio, apuração, ganhador e resultado.
+   ========================================================================== */
+
+/* ---------- Menu principal ---------- */
+
+.menu {
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  min-height: 100vh;
+  min-height: 100dvh;
+  text-align: center;
+}
+
+.menu__hero {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.menu__logo {
+  display: flex;
+  gap: clamp(0.4rem, 1vw, 0.8rem);
+  margin-bottom: 0.5rem;
+}
+
+.menu__logo .ball {
+  animation: logo-bounce 2.8s ease-in-out infinite;
+}
+
+.menu__logo .ball:nth-child(2) { animation-delay: 0.15s; }
+.menu__logo .ball:nth-child(3) { animation-delay: 0.3s; }
+.menu__logo .ball:nth-child(4) { animation-delay: 0.45s; }
+.menu__logo .ball:nth-child(5) { animation-delay: 0.6s; }
+
+@keyframes logo-bounce {
+  0%, 60%, 100% { transform: none; }
+  30% { transform: translateY(-0.6rem); }
+}
+
+.menu__title {
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.menu__subtitle {
+  color: var(--text-secondary);
+  font-size: 1.15rem;
+}
+
+.menu__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--gap);
+  width: min(100%, 46rem);
+}
+
+.menu-option {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.menu-option:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-light);
+}
+
+.menu-option--primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), #7a35c4);
+}
+
+.menu-option__icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.15);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.menu-option__title {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.menu-option__text {
+  color: var(--text-secondary);
+}
+
+.menu-option--primary .menu-option__text {
+  color: #fff;
+}
+
+.menu__resume {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, 46rem);
+  text-align: left;
+}
+
+.resume-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resume-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.resume-link:hover {
+  border-color: var(--accent-light);
+}
+
+.resume-link__name {
+  flex: 1;
+  min-width: 8rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.resume-link__action {
+  color: var(--accent-light);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- Cadastro ---------- */
+
+.field__preview:empty {
+  display: none;
+}
+
+.field__preview .prize-image {
+  max-width: 22rem;
+}
+
+/* ---------- Meus bingos ---------- */
+
+.bingo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bingo-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0.9rem;
+}
+
+.bingo-card[data-status="in-progress"] {
+  border-color: rgb(83 197 86 / 0.45);
+}
+
+.bingo-card[data-status="verifying"] {
+  border-color: rgb(251 179 21 / 0.6);
+}
+
+.bingo-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bingo-card__name {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.bingo-card__prize {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.bingo-card__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 0.6rem 1rem;
+}
+
+.bingo-card__meta dt,
+.details__item dt {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bingo-card__meta dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bingo-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* ---------- Resumo antes do início e detalhes do resultado ---------- */
+
+.ready__card {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .ready__card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+}
+
+.ready__prize {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+
+.ready__prize-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.ready__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ready__note {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.details {
+  display: grid;
+  gap: 1rem;
+}
+
+.details__item dd {
+  font-weight: 600;
+}
+
+.details__note {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+.details__rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ---------- Sorteio ----------
+   Pensado para TV e projetor: de 1024×768 a 1920×1080 cabe sem rolagem, inclusive na apuração.
+   A partir de 64rem: métricas | bola atual | controles e ordem dos sorteios, com o painel das
+   75 bolas embaixo. Espaços e tamanhos acompanham a altura da tela (vh) para sobrar lugar ao painel.
+   Linhas: cabeçalho e conteúdo, que ocupa a altura que sobrar. */
+
+.game {
+  --gap: clamp(0.6rem, min(1vw, 1.6vh), 1.1rem);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--gap);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(0.6rem, min(1.4vw, 1.5vh), 1.5rem);
+  transition: background-color 0.4s ease;
+}
+
+.game .card {
+  padding: clamp(0.85rem, min(1.2vw, 1.8vh), 1.25rem);
+}
+
+.game .card__title {
+  margin-bottom: 0.5rem;
+}
+
+/* Celular: voltar / nome e imagem / estado. Tablet: voltar e estado / nome e imagem.
+   Telas largas: tudo numa linha só. */
+.game-header {
+  display: grid;
+  grid-template-areas:
+    "back back"
+    "title media"
+    "actions actions";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+@media (min-width: 30rem) {
+  .game-header {
+    grid-template-areas:
+      "back actions actions"
+      "title title media";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .game-header__actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 64rem) {
+  .game-header {
+    grid-template-areas: "back title media actions";
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+}
+
+.game-header__back {
+  grid-area: back;
+  justify-self: start;
+}
+
+.game-header__title {
+  grid-area: title;
+}
+
+.game-header__name {
+  font-size: clamp(1.4rem, min(1rem + 1.6vw, 4.4vh), 2.5rem);
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.game-header__prize {
+  color: var(--text-secondary);
+  font-size: clamp(1rem, min(0.8rem + 0.6vw, 2.4vh), 1.35rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.game-header__media {
+  grid-area: media;
+}
+
+.game-header__media .prize-image {
+  width: clamp(4.5rem, 11.5vh, 8.75rem);
+  height: clamp(3.25rem, 8.5vh, 6.5rem);
+  min-height: 0;
+}
+
+.game-header__media .prize-image__img {
+  height: 100%;
+  max-height: none;
+}
+
+.game-header__actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-areas:
+    "stage"
+    "controls"
+    "stats"
+    "board"
+    "history";
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--gap);
+}
+
+.game.is-verifying .game-layout {
+  grid-template-areas:
+    "banner"
+    "stage"
+    "controls"
+    "stats"
+    "board"
+    "history";
+}
+
+.game-layout__banner { grid-area: banner; }
+.game-layout__stage { grid-area: stage; }
+.game-layout__controls { grid-area: controls; }
+.game-layout__stats { grid-area: stats; }
+.game-layout__board { grid-area: board; }
+.game-layout__history { grid-area: history; }
+
+@media (min-width: 48rem) {
+  .game-layout {
+    grid-template-areas:
+      "stage controls"
+      "stats stats"
+      "board board"
+      "history history";
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .game.is-verifying .game-layout {
+    grid-template-areas:
+      "banner banner"
+      "stage controls"
+      "stats stats"
+      "board board"
+      "history history";
+  }
+}
+
+@media (min-width: 64rem) {
+  .game-layout {
+    grid-template-areas:
+      "stats stage controls"
+      "stats stage history"
+      "board board board";
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  /* Na apuração o aviso entra no centro, acima da bola atual (que encolhe):
+     a tela muda de cara sem empurrar o painel das 75 bolas para fora da TV. */
+  .game.is-verifying .game-layout {
+    grid-template-areas:
+      "stats banner controls"
+      "stats stage controls"
+      "stats stage history"
+      "board board board";
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  /* A ordem dos sorteios usa só a sobra da coluna e rola por dentro:
+     "contain: size" impede que a lista, ao crescer, estique a linha e empurre o painel. */
+  .game-layout__history {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: clamp(6.25rem, 13vh, 8rem);
+    contain: size;
+  }
+
+  .game-layout__history .history--scroll {
+    max-height: none;
+  }
+}
+
+.stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.stage__caption {
+  color: var(--text-secondary);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.stage__recent {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+}
+
+.stage__recent-empty {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Alturas acompanham a tela (vh) para o painel caber também em projetores de 720p/768p. */
+.controls__draw,
+.controls__verification {
+  display: grid;
+  gap: clamp(0.5rem, 1.1vh, 0.85rem);
+}
+
+.manual-entry {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.manual-entry__label {
+  font-weight: 700;
+}
+
+.manual-entry__row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.input--ball {
+  flex: 1;
+  min-width: 0;
+  min-height: clamp(3rem, 7vh, 4rem);
+  padding-block: 0.2em;
+  font-size: clamp(1.5rem, min(1.4rem + 1vw, 4.4vh), 2.5rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+.input.is-shaking {
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.button--draw {
+  min-height: clamp(3.25rem, 7.5vh, 4.5rem);
+  padding-block: 0.4em;
+  border-radius: var(--radius-large);
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.9rem);
+  box-shadow: 0 0.5rem 1.5rem rgb(106 76 226 / 0.45);
+}
+
+.button--verify {
+  min-height: clamp(3rem, 6.5vh, 4rem);
+  padding-block: 0.4em;
+  border-color: transparent;
+  border-radius: var(--radius-large);
+  background: var(--warning);
+  color: var(--ink-dark);
+  font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem);
+}
+
+.button--verify:hover:not(:disabled) {
+  background: var(--warning-hover);
+}
+
+.button--verify:not(:disabled) {
+  animation: verify-glow 2.6s ease-in-out infinite;
+}
+
+@keyframes verify-glow {
+  50% { box-shadow: 0 0 1.4rem 0.1rem rgb(251 179 21 / 0.45); }
+}
+
+/* Mensagem do último registro e, no globo físico, o atalho para desfazê-lo, na mesma linha. */
+.controls__feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  min-height: 1.5em;
+}
+
+.draw-message {
+  font-weight: 700;
+}
+
+.draw-message[data-type="success"] { color: var(--good-text); }
+.draw-message[data-type="error"] { color: var(--critical-text); }
+.draw-message[data-type="info"] { color: var(--text-secondary); }
+
+.draw-message[data-type="success"]:not(:empty)::before { content: "✓ "; }
+.draw-message[data-type="error"]:not(:empty)::before { content: "✕ "; }
+.draw-message[data-type="info"]:not(:empty)::before { content: "ℹ "; }
+
+.controls__hint {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.controls__question {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.game.is-drawing .stage__caption {
+  color: var(--warning-text);
+}
+
+/* ---------- Apuração: expectativa e tensão ---------- */
+
+.game.is-verifying {
+  background: radial-gradient(60rem 30rem at 50% 0%, rgb(251 179 21 / 0.2), transparent 70%), rgb(20 14 4 / 0.5);
+}
+
+.game.is-verifying::before {
+  content: "";
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  border: 4px solid var(--warning);
+  box-shadow: inset 0 0 6rem rgb(251 179 21 / 0.3);
+  pointer-events: none;
+  animation: tension 1.2s ease-in-out infinite;
+}
+
+@keyframes tension {
+  50% { opacity: 0.45; }
+}
+
+.verification-banner {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.9rem 1.25rem;
+  border: 2px solid var(--warning);
+  border-radius: var(--radius-large);
+  background:
+    repeating-linear-gradient(135deg, rgb(251 179 21 / 0.16) 0 1.25rem, rgb(251 179 21 / 0.07) 1.25rem 2.5rem),
+    var(--surface);
+  text-align: center;
+  animation: banner-in 0.4s ease-out both;
+}
+
+.verification-banner__title {
+  color: var(--warning-text);
+  font-size: clamp(1.5rem, min(1.2rem + 1.6vw, 3.8vh), 2.75rem);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: heartbeat 1.2s ease-in-out infinite;
+}
+
+/* Em tablets o aviso vira uma faixa baixa; na TV ele volta a empilhar, na coluna central. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .verification-banner {
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .verification-banner {
+    padding-block: 0.6rem;
+  }
+
+  /* Limitado também pela largura, para o título caber numa linha na coluna central. */
+  .verification-banner__title {
+    font-size: clamp(1.25rem, min(3.8vh, 2.1vw), 2.75rem);
+  }
+
+  .game.is-verifying .ball--hero {
+    --ball-size: clamp(7rem, min(17vh, 24vw), 20rem);
+  }
+}
+
+.verification-banner__dots {
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: dots 1.6s steps(4, end) infinite;
+}
+
+.verification-banner__dots::after {
+  content: "...";
+}
+
+.verification-banner__text {
+  font-weight: 600;
+}
+
+.game.is-verifying .game-layout__board {
+  border-color: var(--warning);
+  box-shadow: 0 0 0 2px var(--warning), 0 0 2.5rem rgb(251 179 21 / 0.25);
+}
+
+.game.is-verifying .ball--hero {
+  animation: suspense 1.2s ease-in-out infinite;
+}
+
+@keyframes banner-in {
+  from { opacity: 0; transform: translateY(-0.75rem) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.06); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.04); }
+}
+
+@keyframes dots {
+  to { width: 1.2em; }
+}
+
+@keyframes suspense {
+  50% { transform: scale(0.96); filter: brightness(0.85); }
+}
+
+/* Aviso de falso positivo, por cima da tela e sem bloquear os controles. */
+.flash {
+  position: fixed;
+  z-index: 40;
+  top: 18vh;
+  left: 50%;
+  width: min(92vw, 40rem);
+  padding: 1.5rem 2rem;
+  border-radius: var(--radius-large);
+  background: var(--critical);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.5);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.flash.is-visible {
+  animation: flash-in 3.5s ease both;
+}
+
+.flash__title {
+  font-size: clamp(1.8rem, 1.3rem + 2vw, 3rem);
+  font-weight: 900;
+}
+
+.flash__text {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+@keyframes flash-in {
+  0% { opacity: 0; transform: scale(0.85); }
+  8% { opacity: 1; transform: scale(1.03); }
+  12%, 18% { transform: translateX(-10px); }
+  15%, 21% { transform: translateX(10px); }
+  24% { transform: none; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Com movimento reduzido o aviso aparece parado (sem animação ele ficaria invisível). */
+@media (prefers-reduced-motion: reduce) {
+  .flash.is-visible {
+    animation: none;
+  }
+}
+
+/* ---------- Ganhador ---------- */
+
+.winner {
+  justify-items: center;
+  text-align: center;
+}
+
+.winner__celebration {
+  font-size: clamp(4rem, 10vw, 7rem);
+  line-height: 1;
+  animation: pop 0.8s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.winner h1 {
+  color: var(--celebration);
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  font-weight: 900;
+}
+
+.winner__intro {
+  max-width: 36rem;
+  color: var(--text-secondary);
+  font-size: 1.15rem;
+}
+
+.winner__intro strong {
+  color: var(--text);
+}
+
+.winner__form {
+  width: 100%;
+  text-align: left;
+}
+
+.winner__note {
+  max-width: 36rem;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.winner__previous {
+  width: 100%;
+  text-align: left;
+}
+
+.winner__fields {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.winner-field__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.winner-field__row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.winner__add {
+  justify-self: start;
+}
+
+/* Critério de desempate: só informativo, quem opera aplica na hora. */
+.tiebreak {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid rgb(251 179 21 / 0.4);
+  border-radius: var(--radius);
+  background: rgb(251 179 21 / 0.08);
+}
+
+.tiebreak__title {
+  margin-bottom: 0.4rem;
+  color: var(--warning-text);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.tiebreak__rules {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+/* Lista de ganhadores (tela do ganhador e resultado): nome e em qual bola ganhou. */
+.winner-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.winner-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+}
+
+.winner-list__name {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.winner-list__ball {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.3) rotate(-20deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Resultado ---------- */
+
+.results__hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+  border-color: rgb(251 179 21 / 0.45);
+  background: linear-gradient(135deg, rgb(251 179 21 / 0.16), rgb(106 76 226 / 0.18)), var(--surface);
+}
+
+.results__trophy {
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+  line-height: 1;
+  animation: pop 0.8s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.results__winner-info {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.results__winners .winner-list__name {
+  color: var(--celebration);
+  font-size: clamp(2rem, 1.4rem + 2.5vw, 3.25rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+/* Com vários ganhadores os nomes diminuem, para a lista não dominar a tela. */
+.results__winners:has(> :nth-child(2)) .winner-list__name {
+  font-size: clamp(1.35rem, 1rem + 1.4vw, 2rem);
+}
+
+.results__prize {
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.results__finished {
+  color: var(--text-secondary);
+}
+
+.results__media {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 56rem) {
+  .results__hero {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 18rem);
+  }
+
+  .results__media {
+    grid-column: auto;
+  }
+}
+
+.results__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--gap);
+}
+
+.results .stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+/* No resultado a última bola fica marcada, mas sem pulsar. */
+.results .board__cell.is-current {
+  transform: none;
+  animation: none;
+}
+
+.results__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ---------- Avisos (não encontrado, erros) ---------- */
+
+.message {
+  justify-items: center;
+  padding-top: 12vh;
+  text-align: center;
+}
+
+.message__text {
+  max-width: 34rem;
+  color: var(--text-secondary);
+}
+
+.message__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}

@@ -1,0 +1,10 @@
+{
+  "name": "bingo-recreativo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de bingo recreativo em HTML, CSS e JavaScript puro, com dados no localStorage.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
